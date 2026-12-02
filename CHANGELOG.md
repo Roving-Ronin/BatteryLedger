@@ -4,6 +4,16 @@ Every release opens with a **TL;DR**: a handful of short bullets, rewritten as a
 whenever an entry is added. Entries are direct: symptom, cause, fix, with the issue link and
 credit where there is one.
 
+## v0.4.5 (2026-12-03)
+
+### TL;DR
+- Card: on a phone it's always one column, even with `layout: side` or `auto`
+
+### Fixed
+- Card on a phone with `layout: side` (or `auto`): the two halves were squeezed side by side, overlapping each
+  other, and the phone layout from 0.4.4 didn't apply. Below 500 px the card now always shows one column with the
+  phone layout, whatever its layout setting; wider, `side` and `auto` work as before.
+
 ## v0.4.4 (2026-11-22)
 
 ### TL;DR
