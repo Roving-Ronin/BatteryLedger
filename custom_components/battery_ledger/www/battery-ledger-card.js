@@ -496,10 +496,12 @@ class BatteryLedgerCard extends HTMLElement {
     ].join("");
     const layout = LAYOUTS.includes(this._config.layout) ? this._config.layout : "stack";
     const both = first.trim() && second.trim();
+    // A phone (a card under NARROW_WIDTH) always gets one column, whatever the layout: two halves don't fit
+    const shape = both && !this._narrow ? layout : "stack";
     // The title (with its status) and the group switcher head the first half, so side by side the status sits at
     // the top of the left half and the right half starts level with the title.
     body.innerHTML = [
-      `<div class="halves ${both ? layout : "stack"}${this._wide ? " wide" : ""}${this._narrow ? " narrow" : ""}"><div class="half a">${this._header(t, setup)}${this._switcher(t)}${first}</div>`
+      `<div class="halves ${shape}${this._wide ? " wide" : ""}${this._narrow ? " narrow" : ""}"><div class="half a">${this._header(t, setup)}${this._switcher(t)}${first}</div>`
         + `<div class="half b${both ? " after" : ""}">${second}</div></div>`,
       this._footer(t, sec.health),
     ].join("");

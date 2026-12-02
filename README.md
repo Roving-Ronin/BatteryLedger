@@ -209,7 +209,8 @@ layout: stack   # optional: stack (one column, the default), side (two halves si
 **Layout** (in the card editor too): **side** puts Warranty, Usage & Throughput and Financials on the left and Return
 on Investment and Health on the right (the title and group switcher head the left half), about half the height; it suits a wide card (a full-width card in a sections
 view). **auto** goes side by side once the card is at least 820 px wide and stays one column below that, so the
-same card works on a desktop and a phone. Each dashboard card has its own layout; the cog's settings (decimals,
+same card works on a desktop and a phone. On a phone (a card under 500 px) the card is always one column, with
+the ring above its figures and Financials and Return on Investment one tile wide. Each dashboard card has its own layout; the cog's settings (decimals,
 dates, sections) are shared by every card for the setup.
 
 With more than one battery group, a **Battery group** switcher under the title shows **All** (the whole setup)
