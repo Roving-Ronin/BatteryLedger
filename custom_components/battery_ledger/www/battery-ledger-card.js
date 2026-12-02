@@ -11,7 +11,10 @@ const LOGO_URL = `${new URL("battery-ledger-logo.png", import.meta.url).pathname
 const WS_SETUPS = "battery_ledger/card/setups";
 const WS_SAVE = "battery_ledger/card/save_settings";
 const SECTIONS = ["warranty", "usage", "financials", "roi", "health"];
-const LAYOUTS = ["stack", "side", "auto"];  // card option `layout`: vertical, side by side, side by side when wide
+const LAYOUTS = ["stack", "side", "auto"];
+const AUTO_SIDE_WIDTH = 820;  // px: layout auto goes side by side from this card width
+const NARROW_WIDTH = 500;
+const LABEL_PX = 62;  // px a Paid back marker's label needs before the next one  // px: below this card width (a phone) the card lays out for a narrow screen  // card option `layout`: vertical, side by side, side by side when wide
 const DECIMAL_CHOICES = [2, 3, 4, 5];
 const DATE_STYLES = ["ha", "day_month_year"];
 
@@ -191,21 +194,22 @@ const STYLE = `
   section { margin-top: 12px; }
   section:first-of-type { margin-top: 0; }
   /* The two halves. Vertical: the second follows the first with the same divider as between sections. Side by
-     side: two columns with a line between them; auto does that once the card is 820px wide. */
-  ha-card { container-type: inline-size; }
+     side: two columns with a line between them; auto does that once the card is AUTO_SIDE_WIDTH wide. */
   .halves.stack .half.b.after > section:first-child,
   .halves.auto .half.b.after > section:first-child {
     border-top: 1px solid var(--divider-color, rgba(127,127,127,.25)); margin-top: 6px; padding-top: 6px; }
   .halves.side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .halves.side .half.a { padding-right: 16px; }
   .halves.side .half.b { padding-left: 16px; border-left: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
-  @container (min-width: 820px) {
-    .halves.auto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .halves.auto .half.a { padding-right: 16px; }
-    .halves.auto .half.b { padding-left: 16px; border-left: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
-    .halves.auto .half.b.after > section:first-child { border-top: none; margin-top: 0; padding-top: 0; }
-  }
+  .halves.auto.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .halves.auto.wide .half.a { padding-right: 16px; }
+  .halves.auto.wide .half.b { padding-left: 16px; border-left: 1px solid var(--divider-color, rgba(127,127,127,.25)); }
+  .halves.auto.wide .half.b.after > section:first-child { border-top: none; margin-top: 0; padding-top: 0; }
   .ring-row { display: flex; align-items: center; gap: 18px; }
+  /* A phone: the ring above its figures, and Financials and Return on Investment one tile wide */
+  .halves.narrow .ring-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .halves.narrow .ring-row > :first-child { align-self: center; }
+  .halves.narrow section.financials .tiles, .halves.narrow section.roi .tiles { grid-template-columns: minmax(0, 1fr); }
   .stats { flex: 1; display: grid; gap: 5px; min-width: 0; }
   .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .stat .v { font-size: 14px; font-weight: 500; text-align: right; }
@@ -322,6 +326,33 @@ class BatteryLedgerCard extends HTMLElement {
     this._lastKey = "";
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card><div id="body"></div></ha-card><div id="modal"></div>`;
     this.shadowRoot.getElementById("body").addEventListener("click", (ev) => this._onClick(ev));
+    // Layout auto: side by side once the card itself is at least AUTO_SIDE_WIDTH wide (measured here rather than
+    // with a CSS container query, which doesn't see the card's width inside ha-card)
+    // Below NARROW_WIDTH (a phone) the ring goes above its figures and the tiles to one column; the Paid back
+    // bar's labels are spaced by the card's real width.
+    this._wide = false;
+    this._narrow = false;
+    this._width = 0;
+    this._resize = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width || 0;
+      const wide = width >= AUTO_SIDE_WIDTH;
+      const narrow = width > 0 && width < NARROW_WIDTH;
+      const barMoved = Math.abs(width - this._width) >= 24;
+      if (barMoved) this._width = width;
+      if (wide === this._wide && narrow === this._narrow && !barMoved) return;
+      this._wide = wide;
+      this._narrow = narrow;
+      this._lastKey = "";
+      this._render();
+    });
+  }
+
+  connectedCallback() {
+    this._resize.observe(this);
+  }
+
+  disconnectedCallback() {
+    this._resize.disconnect();
   }
 
   setConfig(config) {
@@ -468,7 +499,7 @@ class BatteryLedgerCard extends HTMLElement {
     // The title (with its status) and the group switcher head the first half, so side by side the status sits at
     // the top of the left half and the right half starts level with the title.
     body.innerHTML = [
-      `<div class="halves ${both ? layout : "stack"}"><div class="half a">${this._header(t, setup)}${this._switcher(t)}${first}</div>`
+      `<div class="halves ${both ? layout : "stack"}${this._wide ? " wide" : ""}${this._narrow ? " narrow" : ""}"><div class="half a">${this._header(t, setup)}${this._switcher(t)}${first}</div>`
         + `<div class="half b${both ? " after" : ""}">${second}</div></div>`,
       this._footer(t, sec.health),
     ].join("");
@@ -796,12 +827,20 @@ class BatteryLedgerCard extends HTMLElement {
     const max = Math.max(savings, ...marks.map((m) => m.v));
     if (!(max > 0)) return "";
     const pos = (v) => Math.min(Math.max((v / max) * 100, 0), 100);
-    // Label alignment: centred on the marker, but kept inside the bar at the ends, and drawn to the left of the
-    // marker when the next marker is close (so neighbouring labels don't overlap)
-    marks.forEach((m, i) => {
-      m.p = pos(m.v);
-      const next = marks[i + 1];
-      m.align = m.p >= 92 || (next && pos(next.v) - m.p < 22) ? "r" : m.p <= 8 ? "l" : "";
+    // Labels: centred on the marker, kept inside the bar at the ends, and drawn to the left of the marker when the
+    // next one is close. Where markers are too close for both labels (a phone), the right-hand end and break even
+    // keep theirs and the others show only the marker, with its figures on hover.
+    const barPx = Math.max((this._width || 440) - 56, 120);
+    const gapPx = (a, b) => (Math.abs(pos(a.v) - pos(b.v)) / 100) * barPx;
+    marks.forEach((m) => { m.p = pos(m.v); });
+    const kept = new Set([marks[marks.length - 1], marks.find((m) => m.full)].filter(Boolean));
+    for (const m of marks) {
+      if (!kept.has(m) && [...kept].every((k) => gapPx(m, k) >= LABEL_PX)) kept.add(m);
+    }
+    const shown = marks.filter((m) => kept.has(m));
+    shown.forEach((m, i) => {
+      const next = shown[i + 1];
+      m.align = m.p >= 92 || (next && gapPx(m, next) < LABEL_PX * 1.4) ? "r" : m.p <= 8 ? "l" : "";
     });
     const at = (m) => m.align === "r" ? `left:calc(${m.p.toFixed(1)}% + 2px)` : `left:${m.p.toFixed(1)}%`;
     const short = (iso) => {
@@ -814,11 +853,11 @@ class BatteryLedgerCard extends HTMLElement {
     // The savings figure inside the fill once there's room for it (about 15% of the bar), else just after it
     const inside = fillPct >= 15;
     return `<div class="pb">
-      <div class="pb-ticks pb-money">${marks.map((m) => `<span class="${m.align}" style="${at(m)}">${esc(this._cash(m.v))}</span>`).join("")}</div>
+      <div class="pb-ticks pb-money">${shown.map((m) => `<span class="${m.align}" style="${at(m)}">${esc(this._cash(m.v))}</span>`).join("")}</div>
       <div class="pb-bar"><div class="pb-fill" style="width:${fillPct.toFixed(1)}%"></div>
-        ${marks.map((m) => `<div class="pb-mark" style="left:${m.p.toFixed(1)}%;background:${m.color}"></div>`).join("")}
+        ${marks.map((m) => `<div class="pb-mark" style="left:${m.p.toFixed(1)}%;background:${m.color}" title="${esc(`${m.label}: ${this._cash(m.v)}${m.date ? ` · ${this._date(m.date)}` : ""}`)}"></div>`).join("")}
         <span class="pb-in${inside ? " inside" : ""}" style="${inside ? `right:calc(${(100 - fillPct).toFixed(1)}% + 8px)` : `left:calc(${fillPct.toFixed(1)}% + 6px)`}">${figure}</span></div>
-      <div class="pb-ticks pb-dates">${marks.map((m) => `<span class="${m.align}" style="${at(m)}">${m.date ? esc(m.full ? this._date(m.date) : short(m.date)) : ""}<br>${m.dot ? `<i style="background:${m.color}"></i>` : ""}${esc(m.label)}</span>`).join("")}</div>
+      <div class="pb-ticks pb-dates">${shown.map((m) => `<span class="${m.align}" style="${at(m)}">${m.date ? esc(m.full ? this._date(m.date) : short(m.date)) : ""}<br>${m.dot ? `<i style="background:${m.color}"></i>` : ""}${esc(m.label)}</span>`).join("")}</div>
     </div>`;
   }
 

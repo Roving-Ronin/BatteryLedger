@@ -4,6 +4,22 @@ Every release opens with a **TL;DR**: a handful of short bullets, rewritten as a
 whenever an entry is added. Entries are direct: symptom, cause, fix, with the issue link and
 credit where there is one.
 
+## v0.4.4 (2026-11-22)
+
+### TL;DR
+- Card: `layout: auto` now goes side by side on a wide card in Home Assistant
+- Card: laid out for phones
+
+### Fixed
+- Card, `layout: auto`: stayed in one column however wide the card was. It measured the card with a CSS container
+  query, which doesn't see the card's width inside Home Assistant's card frame. The card now measures its own
+  width and switches at 820 px, both ways as it's resized.
+- Card on a phone (card narrower than 500 px): the warranty figures were squeezed beside the ring, the Cost per kWh
+  basis dropdown was cut to one letter and the Paid back bar's labels ran into each other. Now the ring sits above
+  its figures, Financials and Return on Investment are one tile wide, and the Paid back bar keeps the labels it has
+  room for (always break even and the right-hand end); the others show only their marker, with their figures on
+  hover. The bar's label spacing follows the card's real width at any size.
+
 ## v0.4.3 (2026-11-22)
 
 ### TL;DR
