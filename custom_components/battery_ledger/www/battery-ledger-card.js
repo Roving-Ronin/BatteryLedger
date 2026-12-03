@@ -174,7 +174,7 @@ function fill(text, values) {
 }
 
 const STYLE = `
-  :host { --bl-time: var(--info-color, #2b9af3); --bl-tp: var(--success-color, #43a047);
+  :host { display: block; --bl-time: var(--info-color, #2b9af3); --bl-tp: var(--success-color, #43a047);
           --bl-warn: var(--warning-color, #ffa600); --bl-bad: var(--error-color, #db4437);
           --bl-ok: var(--success-color, #43a047); --bl-muted: var(--secondary-text-color);
           --bl-tile: var(--secondary-background-color, rgba(127,127,127,.08));
@@ -348,7 +348,9 @@ class BatteryLedgerCard extends HTMLElement {
   }
 
   connectedCallback() {
-    this._resize.observe(this);
+    // The card frame, not the element itself: a custom element is inline unless told otherwise, and an inline
+    // element always measures 0 wide
+    this._resize.observe(this.shadowRoot.querySelector("ha-card") || this);
   }
 
   disconnectedCallback() {

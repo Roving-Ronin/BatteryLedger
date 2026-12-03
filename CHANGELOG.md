@@ -4,6 +4,18 @@ Every release opens with a **TL;DR**: a handful of short bullets, rewritten as a
 whenever an entry is added. Entries are direct: symptom, cause, fix, with the issue link and
 credit where there is one.
 
+## v0.4.6 (2026-12-03)
+
+### TL;DR
+- Card: the phone layout and `layout: auto` now actually work in Home Assistant
+
+### Fixed
+- Card: the card never knew how wide it was, so on a phone a `side` card stayed side by side (0.4.5's fix never
+  applied) and `layout: auto` never went side by side (0.4.4's fix never applied). The card's element was inline,
+  which always measures 0 wide; it's now a block, and the card measures its own frame. The 0.4.4 and 0.4.5 tests
+  had set the card's width themselves, which hid this; they now place it in a sized container as Home Assistant
+  does.
+
 ## v0.4.5 (2026-12-03)
 
 ### TL;DR
