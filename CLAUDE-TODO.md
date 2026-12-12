@@ -13,6 +13,12 @@ they're released. Newest decisions win: date each status line.
 real entity IDs.
 
 ## Later (not started)
+- **One total cost for battery and solar** (2026-12-12, parked by the maintainer): an ROI option for a battery and
+  solar installed together on one invoice. Battery groups' costs drive Financials (cost per kWh, battery value,
+  export cost), so the two ways considered were: (a) "One total for battery and solar" in Configure → ROI, used as
+  the investment, with the battery groups keeping their own cost and the rest counted as solar (small change); or
+  (b) battery cost optional, with Financials hidden when it's blank (bigger change). No choice made yet. The start
+  date already defaults to the first battery group's install date, so installing both together needs no date option.
 - **SoH trend:** fill `soh_trend` / `soh_trend_years` (the export cost basis and attribute exist, unfilled):
   years until the warranty floor from the SoH history (reported or measured).
 - **Export Cost tile** on the card: revisit after the maintainer has used it for a while.
