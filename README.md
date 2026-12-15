@@ -15,8 +15,8 @@
 ___
 
 > [!WARNING]
-> **Under development: please don't install this yet.** Energy Tariff Assistant is being built and tested.
-> Entities, settings and stored meter totals may change or be reset between versions without a migration.
+> **Under development: please don't install this yet.** BatteryLedger is being built and tested.
+> Entities, settings and stored data may change or be reset between versions without a migration.
 > Watch or star the repository to hear when the first stable release is out.
 ___
 
