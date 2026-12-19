@@ -11,6 +11,7 @@
 [![activity][activity-badge]][commits-url]
 [![Validate][validate-badge]][validate-url]
 [![Tests][tests-badge]][tests-url]
+[![Buy Me a Coffee][bmc-badge]][bmc-url]
 
 ___
 
@@ -515,6 +516,7 @@ the version back to `main`. Pre-releases don't change the version on `main`.
 [repo-stars-badge]: https://img.shields.io/github/stars/Roving-Ronin/BatteryLedger?style=flat-square&logo=github&label=Repo%20Stars
 [validate-badge]: https://img.shields.io/github/actions/workflow/status/Roving-Ronin/BatteryLedger/validate.yaml?branch=main&label=Validate&style=flat-square
 [tests-badge]: https://img.shields.io/github/actions/workflow/status/Roving-Ronin/BatteryLedger/tests.yaml?branch=main&label=Tests&style=flat-square
+[bmc-badge]: https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=flat-square&logo=buymeacoffee&logoColor=black
 
 <!-- Install buttons -->
 
@@ -532,3 +534,4 @@ the version back to `main`. Pre-releases don't change the version on `main`.
 [validate-url]: https://github.com/Roving-Ronin/BatteryLedger/actions/workflows/validate.yaml
 [tests-url]: https://github.com/Roving-Ronin/BatteryLedger/actions/workflows/tests.yaml
 [license-url]: https://github.com/Roving-Ronin/BatteryLedger/blob/main/LICENSE
+[bmc-url]: https://buymeacoffee.com/rovingronin
